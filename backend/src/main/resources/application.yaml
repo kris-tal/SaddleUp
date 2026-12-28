@@ -1,3 +1,16 @@
 spring:
   application:
     name: saddleup
+
+  datasource:
+    url: jdbc:postgresql://localhost:${POSTGRES_PORT:5433}/saddleup
+    username: saddleup
+    password: ${POSTGRES_PASSWORD}
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
+  flyway:
+    enabled: true

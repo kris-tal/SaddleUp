@@ -1,7 +1,8 @@
 plugins {
 	java
-	id("org.springframework.boot") version "4.2.1"
-	id("io.spring.dependency-management") version "1.1.7"
+	alias(libs.plugins.spring.boot)
+	alias(libs.plugins.spring.dependency.management)
+	alias(libs.plugins.kotlin.jvm)
 }
 
 group = "app"
@@ -9,7 +10,9 @@ version = "0.0.1-SNAPSHOT"
 
 java {
 	toolchain {
-		languageVersion = JavaLanguageVersion.of(25)
+		languageVersion = JavaLanguageVersion.of(
+			libs.versions.java.get().toInt()
+		)
 	}
 }
 
@@ -18,11 +21,22 @@ repositories {
 }
 
 dependencies {
-	implementation("org.springframework.boot:spring-boot-starter-webmvc")
-	testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
-	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+	implementation(libs.spring.boot.starter.webmvc)
+	implementation(libs.spring.boot.starter.data.jpa)
+	implementation(libs.spring.boot.starter.flyway)
+	implementation(libs.flyway.database.postgresql)
+
+	runtimeOnly(libs.postgresql)
+
+	testImplementation(kotlin("stdlib"))
+	testImplementation(libs.spring.boot.starter.webmvc.test)
+	testImplementation(libs.spring.boot.testcontainers)
+	testImplementation(libs.spring.boot.starter.data.jpa.test)
+	testImplementation(libs.testcontainers.postgresql)
+
+	testRuntimeOnly(libs.junit.platform.launcher)
 }
 
-tasks.withType<Test> {
+tasks.withType<Test>().configureEach {
 	useJUnitPlatform()
 }
