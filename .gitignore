@@ -1,0 +1,15 @@
+# IntelliJ IDEA
+.idea/
+*.iml
+out/
+
+# Gradle
+.gradle/
+build/
+
+# macOS
+.DS_Store
+
+# Local environment
+.env
+.env.local
