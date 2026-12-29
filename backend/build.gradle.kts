@@ -29,6 +29,7 @@ dependencies {
 	runtimeOnly(libs.postgresql)
 
 	testImplementation(kotlin("stdlib"))
+	testImplementation(libs.archunit.junit5)
 	testImplementation(libs.spring.boot.starter.webmvc.test)
 	testImplementation(libs.spring.boot.testcontainers)
 	testImplementation(libs.spring.boot.starter.data.jpa.test)
