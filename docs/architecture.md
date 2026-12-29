@@ -41,3 +41,68 @@ The React frontend communicates with the backend through a REST API using JSON. 
 ### Authentication and Session Management
 
 Authentication is handled by Spring Security using server-side HTTP sessions. This simplifies session management, logout, and session invalidation when an account is blocked. JWT-based authentication is not needed for the current application.
+
+---
+
+## Module Design
+
+### Module Boundaries
+
+The backend is divided into five business modules.
+
+| Module | Responsibility |
+|---|---|
+| `account` | User accounts, registration, profiles, and account blocking |
+| `stable` | Stable profiles, discovery, and opening hours |
+| `horse` | Horse management and temporary unavailability |
+| `membership` | Membership requests, memberships, and horse booking permissions |
+| `reservation` | Reservations, calendars, cancellations, and reservation history |
+
+---
+
+### Module Isolation
+
+Business modules are implemented as separate packages within a single Gradle project. ArchUnit tests enforce module boundaries and dependency rules.
+
+---
+
+### Internal Module Structure
+
+Each module is divided into domain, application, and adapter packages. Outgoing port interfaces are defined in `application.port`, while their implementations are placed in the corresponding adapter packages. Incoming adapters can access application services directly.
+
+```text
+module
+├── domain
+├── application
+│   └── port
+└── adapter
+    ├── web
+    └── persistence
+```
+---
+
+### Dependency Rules
+
+- The domain does not depend on application or adapter packages.
+- The application does not depend on adapters.
+- Adapters do not depend on each other.
+- Adapters can access the domain model.
+- JPA annotations in the domain and Spring annotations in the application layer are allowed.
+
+---
+
+### Inter-module Communication
+
+Modules communicate through their public API, defined in the `api` package. Direct access to another module's domain model, repositories, and internal services is not allowed. Public APIs are introduced when needed.
+
+---
+
+### Cross-module Events
+
+Synchronous Spring application events are used when an operation needs to trigger changes in another module without introducing circular dependencies. Event handling takes place within the same transaction. No external messaging infrastructure is required.
+
+---
+
+### Internal Library
+
+Reusable components are placed in the `lib` package, which acts as an internal library. It does not depend on business modules or contain module-specific business logic. It remains part of the main Gradle project to avoid additional build and dependency management overhead.
