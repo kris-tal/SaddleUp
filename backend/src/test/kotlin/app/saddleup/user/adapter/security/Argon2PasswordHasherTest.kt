@@ -2,10 +2,13 @@ package app.saddleup.user.adapter.security
 
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
+import org.springframework.security.crypto.argon2.Argon2PasswordEncoder
 
 class Argon2PasswordHasherTest {
 
-    private val passwordHasher = Argon2PasswordHasher()
+    private val passwordHasher = Argon2PasswordHasher(
+        Argon2PasswordEncoder(16, 32, 1, 19456, 2)
+    )
     private val password = "test-password-123"
 
     @Test
