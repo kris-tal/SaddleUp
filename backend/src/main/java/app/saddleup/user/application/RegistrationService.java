@@ -1,12 +1,15 @@
 package app.saddleup.user.application;
 
+import app.saddleup.user.api.StableOwnerRegisteredEvent;
 import app.saddleup.user.api.UserId;
 import app.saddleup.user.application.port.PasswordHasher;
 import app.saddleup.user.application.port.UserRepository;
 import app.saddleup.user.domain.EmailAddress;
 import app.saddleup.user.domain.PhoneNumber;
+import app.saddleup.user.domain.Role;
 import app.saddleup.user.domain.User;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,6 +22,7 @@ public class RegistrationService {
 
     private final UserRepository userRepository;
     private final PasswordHasher passwordHasher;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Transactional
     public UserId register(RegistrationCommand command) {
@@ -48,6 +52,12 @@ public class RegistrationService {
         );
 
         userRepository.save(user);
+
+        if (user.getRole() == Role.STABLE_OWNER) {
+            eventPublisher.publishEvent(
+                    new StableOwnerRegisteredEvent(user.getId())
+            );
+        }
 
         return user.getId();
     }

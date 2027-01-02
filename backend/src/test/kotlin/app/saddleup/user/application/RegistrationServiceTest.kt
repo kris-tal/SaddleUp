@@ -1,5 +1,6 @@
 package app.saddleup.user.application
 
+import app.saddleup.user.api.StableOwnerRegisteredEvent
 import app.saddleup.user.application.port.PasswordHasher
 import app.saddleup.user.application.port.UserRepository
 import app.saddleup.user.domain.AccountStatus
@@ -12,15 +13,18 @@ import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
+import org.springframework.context.ApplicationEventPublisher
 
 class RegistrationServiceTest {
 
     private val userRepository = mockk<UserRepository>()
     private val passwordHasher = mockk<PasswordHasher>()
+    private val eventPublisher = mockk<ApplicationEventPublisher>()
 
     private val service = RegistrationService(
         userRepository,
-        passwordHasher
+        passwordHasher,
+        eventPublisher
     )
 
     private val command = RegistrationCommand(
@@ -67,6 +71,10 @@ class RegistrationServiceTest {
 
         verify(exactly = 1) {
             userRepository.save(any())
+        }
+
+        verify {
+            eventPublisher wasNot Called
         }
     }
 
@@ -143,5 +151,48 @@ class RegistrationServiceTest {
         service.register(commandWithoutPhone)
 
         assertNull(savedUser.captured.phoneNumber)
+    }
+
+    @Test
+    fun `should publish event when stable owner is registered`() {
+        val ownerCommand = RegistrationCommand(
+            "Anna",
+            "Kowalska",
+            "Anna@Example.COM",
+            "123456789",
+            "test-password-123",
+            Role.STABLE_OWNER
+        )
+
+        every {
+            userRepository.existsByEmail(EmailAddress("anna@example.com"))
+        } returns false
+
+        every {
+            passwordHasher.hash(ownerCommand.password())
+        } returns "hashed-password"
+
+        every {
+            userRepository.save(any())
+        } just Runs
+
+        every {
+            eventPublisher.publishEvent(any<StableOwnerRegisteredEvent>())
+        } just Runs
+
+        val userId = service.register(ownerCommand)
+
+        verify(exactly = 1) {
+            eventPublisher.publishEvent(
+                StableOwnerRegisteredEvent(userId)
+            )
+        }
+
+        verifyOrder {
+            userRepository.save(any())
+            eventPublisher.publishEvent(
+                StableOwnerRegisteredEvent(userId)
+            )
+        }
     }
 }
