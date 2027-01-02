@@ -1,5 +1,6 @@
 package app.saddleup.user.adapter.web
 
+import app.saddleup.security.SecurityConfiguration
 import app.saddleup.user.api.UserId
 import app.saddleup.user.application.RegistrationCommand
 import app.saddleup.user.application.RegistrationException
@@ -9,11 +10,14 @@ import org.junit.jupiter.api.Test
 import org.mockito.Mockito.*
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest
+import org.springframework.context.annotation.Import
 import org.springframework.http.MediaType
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf
 import org.springframework.test.context.bean.override.mockito.MockitoBean
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.post
 
+@Import(SecurityConfiguration::class)
 @WebMvcTest(RegistrationController::class)
 class RegistrationControllerTest {
 
@@ -51,6 +55,7 @@ class RegistrationControllerTest {
             .thenReturn(userId)
 
         mockMvc.post("/api/auth/register") {
+            with(csrf())
             contentType = MediaType.APPLICATION_JSON
             content = validRequest
         }.andExpect {
@@ -66,6 +71,7 @@ class RegistrationControllerTest {
     @Test
     fun `should reject invalid email`() {
         mockMvc.post("/api/auth/register") {
+            with(csrf())
             contentType = MediaType.APPLICATION_JSON
             content = validRequest.replace(
                 "anna@example.com", "invalid-email"
@@ -80,6 +86,7 @@ class RegistrationControllerTest {
     @Test
     fun `should reject too short password`() {
         mockMvc.post("/api/auth/register") {
+            with(csrf())
             contentType = MediaType.APPLICATION_JSON
             content = validRequest.replace(
                 "test-password-123", "abc"
@@ -108,6 +115,7 @@ class RegistrationControllerTest {
             )
 
         mockMvc.post("/api/auth/register") {
+            with(csrf())
             contentType = MediaType.APPLICATION_JSON
             content = validRequest
         }.andExpect {
@@ -133,10 +141,23 @@ class RegistrationControllerTest {
             .thenThrow(IllegalArgumentException("Invalid registration role"))
 
         mockMvc.post("/api/auth/register") {
+            with(csrf())
             contentType = MediaType.APPLICATION_JSON
             content = validRequest.replace("RIDER", "ADMIN")
         }.andExpect {
             status { isBadRequest() }
         }
+    }
+
+    @Test
+    fun `should reject registration without csrf token`() {
+        mockMvc.post("/api/auth/register") {
+            contentType = MediaType.APPLICATION_JSON
+            content = validRequest
+        }.andExpect {
+            status { isForbidden() }
+        }
+
+        verifyNoInteractions(registrationService)
     }
 }

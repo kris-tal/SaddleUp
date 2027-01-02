@@ -31,6 +31,7 @@ dependencies {
 	implementation(libs.spring.boot.starter.validation)
 	implementation(libs.flyway.database.postgresql)
 
+	implementation(libs.spring.boot.starter.security)
 	implementation(libs.spring.security.crypto)
 	implementation(libs.bouncycastle)
 
@@ -42,6 +43,7 @@ dependencies {
 	testImplementation(libs.spring.boot.starter.webmvc.test)
 	testImplementation(libs.spring.boot.testcontainers)
 	testImplementation(libs.spring.boot.starter.data.jpa.test)
+	testImplementation(libs.spring.boot.starter.security.test)
 	testImplementation(libs.testcontainers.postgresql)
 
 	testRuntimeOnly(libs.junit.platform.launcher)
