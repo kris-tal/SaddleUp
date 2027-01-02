@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
+import { Link } from 'react-router'
 import { register } from '../api/registrationApi'
 import type { RegistrationRole } from '../types'
 
@@ -49,12 +50,15 @@ export function RegistrationForm() {
 
     if (success) {
         return (
-            <p
-                role="status"
-                className="rounded-md bg-success px-4 py-3 text-on-primary"
-            >
-                Registration successful
-            </p>
+            <div className="flex flex-col gap-3 rounded-lg bg-surface p-5">
+                <p role="status" className="text-success">
+                    Registration successful
+                </p>
+
+                <Link to="/login" className="text-primary underline">
+                    Continue to login
+                </Link>
+            </div>
         )
     }
 
@@ -143,5 +147,11 @@ export function RegistrationForm() {
             >
                 {submitting ? 'Registering...' : 'Register'}
             </button>
+            <p className="text-sm text-text-secondary">
+                Already have an account?{' '}
+                <Link to="/login" className="text-primary underline">
+                    Login
+                </Link>
+            </p>
         </form>
     )}
