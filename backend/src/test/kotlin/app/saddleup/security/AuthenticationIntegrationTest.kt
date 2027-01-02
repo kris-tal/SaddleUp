@@ -17,6 +17,7 @@ import org.springframework.mock.web.MockHttpSession
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf
 import org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated
 import org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.unauthenticated
+import org.springframework.test.web.servlet.get
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.post
 import java.util.UUID
@@ -144,6 +145,35 @@ class AuthenticationIntegrationTest {
         }
 
         assertFalse(authenticatedSession.isInvalid)
+    }
+
+    @Test
+    fun `should return profile using authenticated session`() {
+        val authenticatedSession = login()
+
+        mockMvc.get("/api/users/me") {
+            session = authenticatedSession
+        }.andExpect {
+            status { isOk() }
+            match(authenticated().withUsername(email))
+
+            jsonPath("$.id") { isNotEmpty() }
+            jsonPath("$.firstName") { value("Anna") }
+            jsonPath("$.lastName") { value("Kowalska") }
+            jsonPath("$.email") { value(email) }
+            jsonPath("$.role") { value("RIDER") }
+            jsonPath("$.version") { value(0) }
+            jsonPath("$.passwordHash") { doesNotHaveJsonPath() }
+        }
+    }
+
+    @Test
+    fun `should reject profile request without authentication`() {
+        mockMvc.get("/api/users/me")
+            .andExpect {
+                status { isUnauthorized() }
+                match(unauthenticated())
+            }
     }
 
     private fun login(): MockHttpSession {
