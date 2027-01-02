@@ -1,20 +1,16 @@
 package app.saddleup.user.adapter.security;
 
 import app.saddleup.user.application.port.PasswordHasher;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 @Component
+@RequiredArgsConstructor
 class Argon2PasswordHasher implements PasswordHasher {
 
-    private final Argon2PasswordEncoder encoder =
-            new Argon2PasswordEncoder(
-                    16,
-                    32,
-                    1,
-                    19456,
-                    2
-            );
+    private final PasswordEncoder encoder;
 
     @Override
     public String hash(String password) {
