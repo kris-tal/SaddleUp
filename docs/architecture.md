@@ -52,7 +52,7 @@ The backend is divided into five business modules.
 
 | Module | Responsibility |
 |---|---|
-| `account` | User accounts, registration, profiles, and account blocking |
+| `user` | User accounts, registration, profiles, and account blocking |
 | `stable` | Stable profiles, discovery, and opening hours |
 | `horse` | Horse management and temporary unavailability |
 | `membership` | Membership requests, memberships, and horse booking permissions |
